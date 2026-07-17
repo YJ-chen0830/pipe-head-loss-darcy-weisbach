@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>管線水力損失計算 | Pipe Head Loss (Darcy-Weisbach)</title>
+<script src="https://yj-chen0830.github.io/jrh-core/jrh-core.js?v=3" defer></script>
+<style>
+  :root{--navy:#0b1f3a;--navy2:#13284a;--gold:#c9a14a;--gold2:#e0bf6e;--bg:#f5f3ee;--ink:#1c2530;--line:#d8d2c2;--info:#eef4fb;--infoLine:#c9d7ea;}
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:"Noto Sans TC","Segoe UI",sans-serif;background:var(--bg);color:var(--ink);}
+  header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#f5f3ee;padding:28px 32px;}
+  header h1{margin:0;font-size:22px;}
+  header span{color:var(--gold2);font-size:13px;display:block;margin-top:4px;}
+  main{max-width:1060px;margin:0 auto;padding:28px 20px 60px;}
+  .grid{display:grid;grid-template-columns:340px 1fr;gap:24px;}
+  @media(max-width:820px){.grid{grid-template-columns:1fr;}}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px 24px;box-shadow:0 2px 8px rgba(0,0,0,.05);}
+  .card h2{font-size:14.5px;margin:0 0 18px;color:var(--navy);font-weight:700;display:flex;align-items:center;gap:8px;border-bottom:2px solid var(--gold);padding-bottom:10px;}
+  label{display:block;font-size:12px;color:#666;margin:10px 0 4px;font-weight:500;}
+  input,select{width:100%;padding:8px 11px;border:1.5px solid var(--line);border-radius:7px;font-size:13.5px;background:#fafaf8;}
+  input:focus,select:focus{outline:none;border-color:var(--gold);}
+  .sec{font-size:12px;font-weight:700;color:var(--navy);margin:16px 0 6px;border-left:4px solid var(--gold);padding-left:9px;letter-spacing:.04em;text-transform:uppercase;}
+  .note{font-size:11.5px;color:#666;margin-top:12px;line-height:1.75;background:#f9f7f2;border-radius:6px;padding:9px 12px;}
+  .hint{font-size:11px;color:#8a8a8a;line-height:1.65;margin-top:4px;}
+  .info-box{margin-top:12px;background:var(--info);border:1px solid var(--infoLine);border-radius:8px;padding:10px 12px;font-size:12px;line-height:1.7;color:#314760;}
+  button.calc-btn{margin-top:16px;width:100%;padding:12px;border:none;border-radius:8px;background:var(--navy);color:#fff;font-size:14.5px;font-weight:700;cursor:pointer;}
+  button.calc-btn:hover{background:var(--navy2);}
+  button.pro-btn{margin-top:12px;width:100%;padding:12px;border:none;border-radius:8px;background:var(--gold);color:var(--navy);font-size:14.5px;font-weight:700;cursor:pointer;}
+  button.pro-btn:hover{filter:brightness(1.08);}
+  table{width:100%;border-collapse:collapse;margin-top:10px;border:1px solid var(--line);border-radius:8px;overflow:hidden;}
+  th{background:var(--navy);color:#f5f3ee;font-weight:600;font-size:12px;padding:9px 10px;text-align:left;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  td{padding:9px 10px;font-size:13px;border-bottom:1px solid var(--line);vertical-align:top;}
+  tr:nth-child(even) td{background:#f9f7f3;}
+  td:last-child{text-align:right;font-weight:700;}
+  details.proc{margin-top:16px;border:1px solid var(--line);border-radius:8px;background:#fafaf8;overflow:hidden;}
+  details.proc summary{cursor:pointer;padding:10px 14px;font-weight:700;font-size:13px;color:var(--navy);user-select:none;list-style:none;display:flex;align-items:center;gap:6px;}
+  details.proc summary::before{content:"▶";font-size:10px;transition:transform .2s;}
+  details[open].proc summary::before{transform:rotate(90deg);}
+  details.proc pre{margin:0;padding:12px 16px 16px;font-family:"Courier New",monospace;font-size:11.5px;line-height:1.9;white-space:pre-wrap;color:#2c3e50;border-top:1px solid var(--line);}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .proj-section{background:#fff;border:1px solid var(--gold);border-radius:10px;padding:18px 22px;margin-bottom:20px;}
+  .proj-section h3{margin:0 0 12px;color:var(--navy);font-size:14px;font-weight:700;}
+  .proj-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  @media(max-width:600px){.proj-grid{grid-template-columns:1fr;}.row2{grid-template-columns:1fr;}}
+  .mob-tabs{display:none;}
+  @media screen and (max-width:767px){
+    .mob-tabs{display:flex;background:var(--bg);border-bottom:2px solid var(--line);margin:0 -20px 0;padding:0 20px;}
+    .mob-tab{flex:1;padding:11px 4px;text-align:center;font-size:13.5px;font-weight:700;color:#888;cursor:pointer;background:transparent;border:none;border-bottom:3px solid transparent;}
+    .mob-tab.active{color:var(--navy);border-bottom-color:var(--gold);}
+    .grid{display:block;}
+    .grid>.card{display:none;}
+    .grid>.card.mob-active{display:block;}
+  }
+  @media print{
+    header,.no-print{display:none!important;}
+    body{background:#fff;margin:0;font-size:9pt;line-height:1.5;color:#111;}
+    main{padding:0;max-width:100%!important;}
+    .grid{grid-template-columns:1fr!important;gap:10pt!important;}
+    .card{box-shadow:none!important;border:1px solid #ccc!important;border-radius:4pt!important;padding:10pt 12pt!important;break-inside:avoid;}
+    .card h2{font-size:10.5pt!important;padding-bottom:6pt!important;margin-bottom:9pt!important;}
+    label{font-size:8pt!important;margin:6pt 0 2pt!important;}
+    .sec{font-size:8pt!important;margin:10pt 0 4pt!important;}
+    .note,.hint,.info-box{font-size:7.5pt!important;padding:6pt 9pt!important;}
+    table{border:1px solid #bbb!important;border-radius:0!important;margin-top:6pt!important;}
+    th{font-size:8pt!important;padding:5pt 7pt!important;background:#0b1f3a!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    td{font-size:8.5pt!important;padding:5pt 7pt!important;}
+    tr:nth-child(even) td{background:#f5f5f5!important;}
+    details.proc{display:block!important;margin-top:10pt!important;border:1pt solid #0b1f3a!important;border-radius:4pt!important;break-inside:avoid;background:#f9f9f6!important;}
+    details.proc>summary{display:none!important;}
+    details.proc::before{content:"📋  計算過程（供第三方檢核）";display:block;font-weight:700;font-size:8pt;color:#0b1f3a;padding:6pt 10pt 4pt;border-bottom:1px solid #ccc;letter-spacing:.04em;}
+    details.proc>pre{font-size:7pt!important;line-height:1.65!important;white-space:pre-wrap!important;padding:6pt 10pt 10pt!important;color:#1a1a1a!important;font-family:"Courier New",monospace!important;}
+    .proj-section{border:1.5pt solid #0b1f3a!important;border-radius:4pt!important;}
+    button.pro-btn,button.calc-btn{display:none!important;}
+    @page{margin:15mm 12mm;size:A4;}
+  }
+</style>
+</head>
+<body data-tool="phl">
+<header>
+  <a href="https://yj-chen0830.github.io/engineering-hub/" style="color:var(--gold2);font-size:12.5px;text-decoration:none;display:inline-block;margin-bottom:8px;">← 返回工程計算中心</a>
+  <h1>管線水力損失計算</h1>
+  <span>達西-韋巴赫公式（Swamee-Jain 摩擦係數）計算壓力管沿程與局部損失</span>
+</header>
+<main>
+
+<div class="proj-section no-print" id="projSection">
+  <h3>📁 專案資訊（列印時帶入計算書封面）</h3>
+  <div class="proj-grid">
+    <div><label>工程名稱</label><input id="pj-name" placeholder="○○工程"></div>
+    <div><label>工程地點</label><input id="pj-loc" placeholder="○○市○○區"></div>
+    <div><label>承造廠商</label><input id="pj-contractor" placeholder="○○營造股份有限公司"></div>
+    <div><label>文件編號</label><input id="pj-docno" placeholder="PHL-CAL-001"></div>
+    <div><label>計算者</label><input id="pj-calc" placeholder="姓名"></div>
+    <div><label>審核者</label><input id="pj-review" placeholder="姓名"></div>
+    <div><label>計算日期</label><input id="pj-date" type="date"></div>
+  </div>
+</div>
+
+<div class="mob-tabs">
+  <button class="mob-tab active" onclick="switchMobTab('phl-in',this)">📋 輸入參數</button>
+  <button class="mob-tab" id="mobTab-phl-r" onclick="switchMobTab('phl-r',this)">📊 計算結果</button>
+</div>
+
+<div class="grid">
+  <div class="card mob-active" data-tab="phl-in">
+    <h2>輸入參數</h2>
+
+    <div class="sec">管線條件</div>
+    <div class="row2">
+      <div><label>設計流量 Q (L/s)</label><input id="phl-q" type="number" value="50" step="0.1" min="0"></div>
+      <div><label>管內徑 D (mm)</label><input id="phl-d" type="number" value="300" step="1" min="1"></div>
+    </div>
+    <div class="row2">
+      <div><label>管長 L (m)</label><input id="phl-l" type="number" value="500" step="0.1" min="0"></div>
+      <div><label>局部損失係數總和 ΣK</label><input id="phl-k" type="number" value="2.0" step="0.1" min="0"></div>
+    </div>
+
+    <div class="sec">管材粗糙度</div>
+    <label>常見管材快速帶入</label>
+    <select id="phl-material" onchange="applyRoughness()">
+      <option value="">手動輸入 / 保持現值</option>
+      <option value="0.0015">PVC / HDPE（極光滑，ε≈0.0015 mm）</option>
+      <option value="0.0070">塑膠管較保守值（ε≈0.007 mm）</option>
+      <option value="0.0450">鋼管（ε≈0.045 mm）</option>
+      <option value="0.1500">鑄鐵新管（ε≈0.15 mm）</option>
+      <option value="0.2600">鑄鐵較粗糙值（ε≈0.26 mm）</option>
+      <option value="0.3000">混凝土較光滑（ε≈0.3 mm）</option>
+      <option value="3.0000">混凝土較粗糙（ε≈3.0 mm）</option>
+    </select>
+    <label>管材粗糙度 ε (mm)</label>
+    <input id="phl-e" type="number" value="0.15" step="0.0001" min="0">
+    <div class="hint">常見值：PVC/HDPE≈0.0015-0.007 mm，鑄鐵新管≈0.15-0.26 mm，鋼管≈0.045 mm，混凝土≈0.3-3 mm。可先用下拉帶入，再手動覆寫。</div>
+
+    <div class="sec">固定常數</div>
+    <div class="info-box">
+      水溫固定採 20°C，運動黏滯係數 ν = 1.004×10⁻⁶ m²/s；重力加速度 g = 9.81 m/s²。
+    </div>
+
+    <button class="calc-btn" onclick="calcPHL()">計算管線水力損失</button>
+    <div class="note">本工具適用單一等徑圓形壓力管段。沿程損失採 Darcy-Weisbach，紊流摩擦係數採 Swamee-Jain 顯式近似；層流則改用 f = 64/Re。未考慮管網分支/迴路平衡、非圓形斷面、非牛頓流體與暫態水錘效應。</div>
+  </div>
+
+  <div class="card" data-tab="phl-r">
+    <h2>計算結果</h2>
+    <div id="phl-result"><p style="color:#888">尚未計算</p></div>
+    <details class="proc" id="phl-proc" style="display:none">
+      <summary>📋 計算過程（供第三方檢核）</summary>
+      <pre id="phl-proc-text"></pre>
+    </details>
+    <button class="pro-btn no-print" onclick="openPro()">📄 產出計算書 PDF</button>
+  </div>
+</div>
+
+</main>
+<script>
+function switchMobTab(name,btn){
+  btn.parentElement.querySelectorAll('.mob-tab').forEach(function(t){t.classList.remove('active');});
+  btn.classList.add('active');
+  btn.parentElement.nextElementSibling.querySelectorAll('.card').forEach(function(c){
+    c.classList.toggle('mob-active',c.dataset.tab===name);
+  });
+}
+function openPro(){ JRH.checkEmail(function(){ jrhPrint('管線水力損失計算書'); }); }
+function v(id){return parseFloat(document.getElementById(id).value)||0;}
+function f1(x){return x.toFixed(1);}
+function f2(x){return x.toFixed(2);}
+function f3(x){return x.toFixed(3);}
+function f4(x){return x.toFixed(4);}
+function f6(x){return x.toFixed(6);}
+function exp3(x){
+  if(x===0){return '0';}
+  var parts=x.toExponential(3).split('e');
+  return parts[0]+' × 10^'+parseInt(parts[1],10);
+}
+function applyRoughness(){
+  var m=document.getElementById('phl-material').value;
+  if(m!==''){document.getElementById('phl-e').value=m;}
+}
+
+function calcPHL(){
+  var qLs=v('phl-q');
+  var dMm=v('phl-d');
+  var lM=v('phl-l');
+  var eMm=v('phl-e');
+  var sumK=v('phl-k');
+  var nu=1.004e-6;
+  var g=9.81;
+
+  if(qLs<=0 || dMm<=0 || lM<0 || eMm<0 || sumK<0){
+    document.getElementById('phl-result').innerHTML='<div class="info-box">請確認輸入值：Q、D 需大於 0；L、ε、ΣK 不得為負值。</div>';
+    document.getElementById('phl-proc').style.display='none';
+    return;
+  }
+
+  var qM3s=qLs/1000;
+  var dM=dMm/1000;
+  var eM=eMm/1000;
+  var area=Math.PI/4*dM*dM;
+  var velocity=qM3s/area;
+  var reynolds=velocity*dM/nu;
+  var vHead=velocity*velocity/(2*g);
+
+  var regime='';
+  var regimeNote='';
+  var friction=0;
+  var frictionLabel='';
+  var frictionExplain='';
+
+  if(reynolds<2300){
+    regime='層流';
+    regimeNote='Re < 2300，屬層流範圍。';
+    friction=64/reynolds;
+    frictionLabel='層流公式';
+    frictionExplain='層流範圍，改用層流摩擦係數公式 f = 64 / Re';
+  }else{
+    var term1=eM/(3.7*dM);
+    var term2=5.74/Math.pow(reynolds,0.9);
+    friction=0.25/Math.pow(Math.log10(term1+term2),2);
+    frictionLabel='Swamee-Jain';
+    if(reynolds<=4000){
+      regime='過渡流';
+      regimeNote='2300 ≤ Re ≤ 4000，屬過渡流範圍。摩擦係數以 Swamee-Jain 近似估算，結果應審慎判讀。';
+      frictionExplain='過渡流範圍，無單一穩定經驗式；此處沿用 Swamee-Jain 作近似估算。';
+    }else{
+      regime='紊流';
+      regimeNote='Re > 4000，屬紊流範圍，摩擦係數採 Swamee-Jain 顯式近似。';
+      frictionExplain='紊流範圍，採 Swamee-Jain 顯式近似公式。';
+    }
+  }
+
+  var majorLoss=friction*(lM/dM)*vHead;
+  var minorLoss=sumK*vHead;
+  var totalLoss=majorLoss+minorLoss;
+
+  document.getElementById('phl-result').innerHTML=
+    '<table><tr><th>項目</th><th>數值</th></tr>'+
+    '<tr><td>流通斷面積 A</td><td>'+f6(area)+' m²</td></tr>'+
+    '<tr><td>管流速 V</td><td>'+f3(velocity)+' m/s</td></tr>'+
+    '<tr><td>雷諾數 Re</td><td>'+f0(reynolds)+'</td></tr>'+
+    '<tr><td>流況判斷</td><td>'+regime+'<br><span style="font-size:11px;font-weight:500;color:#666">'+regimeNote+'</span></td></tr>'+
+    '<tr><td>摩擦係數 f</td><td>'+f4(friction)+'<br><span style="font-size:11px;font-weight:500;color:#666">'+frictionLabel+'</span></td></tr>'+
+    '<tr><td>速度水頭 V²/(2g)</td><td>'+f4(vHead)+' m</td></tr>'+
+    '<tr><td>沿程損失 hf</td><td>'+f3(majorLoss)+' m</td></tr>'+
+    '<tr><td>局部損失 hL_minor</td><td>'+f3(minorLoss)+' m</td></tr>'+
+    '<tr><td>總水頭損失 hL_total</td><td>'+f3(totalLoss)+' m</td></tr>'+
+    '</table>'+
+    '<div class="info-box" style="margin-top:14px;">流況說明：'+regimeNote+' '+frictionExplain+'</div>';
+
+  var proc='';
+  proc+='━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n';
+  proc+='  管線水力損失計算過程（Darcy-Weisbach / Swamee-Jain）\n';
+  proc+='━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n';
+  proc+='【一】輸入條件\n';
+  proc+='  設計流量 Q = '+qLs+' L/s\n';
+  proc+='  管內徑 D = '+dMm+' mm\n';
+  proc+='  管長 L = '+lM+' m\n';
+  proc+='  管材粗糙度 ε = '+eMm+' mm\n';
+  proc+='  局部損失係數總和 ΣK = '+sumK+'\n';
+  proc+='  固定常數 ν = 1.004 × 10^-6 m²/s（20°C 水），g = 9.81 m/s²\n\n';
+  proc+='【二】單位換算\n';
+  proc+='  Q = '+qLs+' L/s = '+qLs+'/1000 = '+f6(qM3s)+' m³/s\n';
+  proc+='  D = '+dMm+' mm = '+dMm+'/1000 = '+f6(dM)+' m\n';
+  proc+='  ε = '+eMm+' mm = '+eMm+'/1000 = '+f6(eM)+' m\n\n';
+  proc+='【三】管流速\n';
+  proc+='  A = π/4 × D² = π/4 × '+f6(dM)+'² = '+f6(area)+' m²\n';
+  proc+='  V = Q / A = '+f6(qM3s)+' / '+f6(area)+' = '+f6(velocity)+' m/s\n\n';
+  proc+='【四】雷諾數\n';
+  proc+='  Re = V × D / ν = '+f6(velocity)+' × '+f6(dM)+' / '+exp3(nu)+'\n';
+  proc+='     = '+f0(reynolds)+'\n';
+  proc+='  流況判斷：'+regime+'；'+regimeNote+'\n\n';
+  proc+='【五】摩擦係數 f\n';
+  if(reynolds<2300){
+    proc+='  層流範圍，改用層流摩擦係數公式：\n';
+    proc+='  f = 64 / Re = 64 / '+f0(reynolds)+' = '+f6(friction)+'\n\n';
+  }else{
+    var term1=eM/(3.7*dM);
+    var term2=5.74/Math.pow(reynolds,0.9);
+    var sumTerm=term1+term2;
+    var logTerm=Math.log10(sumTerm);
+    proc+='  Swamee-Jain 公式：f = 0.25 / [log10( ε/(3.7D) + 5.74/Re^0.9 )]²\n';
+    proc+='  ε/(3.7D) = '+f6(eM)+' / (3.7 × '+f6(dM)+') = '+f6(term1)+'\n';
+    proc+='  5.74 / Re^0.9 = 5.74 / '+f0(reynolds)+'^0.9 = '+f6(term2)+'\n';
+    proc+='  括號內 = '+f6(term1)+' + '+f6(term2)+' = '+f6(sumTerm)+'\n';
+    proc+='  log10(括號內) = log10('+f6(sumTerm)+') = '+f6(logTerm)+'\n';
+    proc+='  f = 0.25 / ('+f6(logTerm)+')² = '+f6(friction)+'\n';
+    proc+='  '+frictionExplain+'\n\n';
+  }
+  proc+='【六】沿程損失 hf\n';
+  proc+='  V²/(2g) = '+f6(velocity)+'² / (2 × 9.81) = '+f6(vHead)+' m\n';
+  proc+='  L/D = '+f3(lM)+' / '+f6(dM)+' = '+f3(lM/dM)+'\n';
+  proc+='  hf = f × (L/D) × V²/(2g)\n';
+  proc+='     = '+f6(friction)+' × '+f3(lM/dM)+' × '+f6(vHead)+'\n';
+  proc+='     = '+f6(majorLoss)+' m\n\n';
+  proc+='【七】局部損失 hL_minor\n';
+  proc+='  hL_minor = ΣK × V²/(2g) = '+f3(sumK)+' × '+f6(vHead)+' = '+f6(minorLoss)+' m\n\n';
+  proc+='【八】總水頭損失 hL_total\n';
+  proc+='  hL_total = hf + hL_minor = '+f6(majorLoss)+' + '+f6(minorLoss)+' = '+f6(totalLoss)+' m\n\n';
+  proc+='━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n';
+  proc+='  適用範圍：單一等徑圓形壓力管段；未納入管網平衡、非牛頓流體、非圓形斷面、暫態水錘\n';
+  proc+='━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━';
+  document.getElementById('phl-proc-text').textContent=proc;
+  document.getElementById('phl-proc').style.display='';
+  if(window.innerWidth<768){var b=document.getElementById('mobTab-phl-r');if(b)switchMobTab('phl-r',b);}
+}
+
+function f0(x){return Math.round(x).toString();}
+</script>
+<script>
+window.jrhDocMeta={
+ "doc":"管線水力損失計算書",
+ "codes":[
+  "Darcy-Weisbach 沿程損失理論",
+  "Swamee, P.K. and Jain, A.K. (1976), Explicit equations for pipe-flow problems"
+ ],
+ "notes":[
+  "本工具僅計算單一等徑圓形壓力管段之沿程損失與局部損失，未處理管網分支、迴路與水力平衡分析。",
+  "水溫固定採 20°C，運動黏滯係數取 ν = 1.004×10^-6 m²/s；若流體性質或溫度顯著不同，應另行修正。",
+  "Swamee-Jain 顯式近似主要適用於紊流；層流範圍改採 f = 64/Re，過渡流範圍之估算結果應審慎判讀。",
+  "本工具未考慮非圓形斷面、非牛頓流體、空化、暫態水錘效應及泵浦/系統曲線耦合。",
+  "正式管線設計應由給排水或水利相關專業技師依實際管網配置進行完整水力分析。",
+  "本計算書應經專業技師簽證後，始得作為正式送審文件。"
+ ]
+};
+</script>
+</body>
+</html>
